@@ -533,6 +533,7 @@ class MicrophoneFanOut(
         /** Generation of the last frame queued; 0 until this lease has taken one. */
         private var queuedGeneration = 0L
         private var pendingReset = false
+        private var pendingResumeReset = false
 
         @Volatile private var paused = false
         @Volatile private var closed = false
@@ -559,6 +560,7 @@ class MicrophoneFanOut(
                     queue.clear()
                     pendingDrops = 0
                     pendingReset = true
+                    pendingResumeReset = false
                 }
                 queuedGeneration = generation
                 while (queue.size >= capacity) evictOldestLocked()
@@ -580,6 +582,7 @@ class MicrophoneFanOut(
                     var frame: PcmFrame? = null
                     var drops = 0
                     var reset = false
+                    var resumeReset = false
                     synchronized(queueLock) {
                         while (running && queue.isEmpty()) {
                             try {
@@ -594,11 +597,14 @@ class MicrophoneFanOut(
                             drops = pendingDrops
                             pendingDrops = 0
                             reset = pendingReset
+                            resumeReset = pendingResumeReset
+                            pendingResumeReset = false
                             pendingReset = false
                         }
                     }
                     val next = frame ?: return
                     if (reset) report("onReset") { consumer.onReset() }
+                    else if (resumeReset) report("onResumeReset") { consumer.onResumeReset() }
                     if (drops > 0) report("onDropped") { consumer.onDropped(drops) }
                     // Copy on this thread, so the consumer may keep the array it is handed.
                     val owned = PcmFrame(next.samples.copyOf(), next.sampleRate, next.timestampNs)
@@ -621,7 +627,7 @@ class MicrophoneFanOut(
                     // just as a capture restart does. Reset on its delivery thread before
                     // the next frame, not concurrently with an inference already in flight.
                     if (purpose == MicPurpose.WAKE_WORD && queuedGeneration != 0L) {
-                        pendingReset = true
+                        pendingResumeReset = true
                     }
                 }
                 publishLocked()
