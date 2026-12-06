@@ -112,6 +112,7 @@ internal class MicroWakeWordEngineFactory(
                 }
 
                 override fun onDropped(count: Int) = detector.onDropped(count)
+                override fun onResumeReset() = detector.onResumeReset()
 
                 override fun listenToScores(listener: io.panelassistant.android.assist.wakeword.WakeWordScoreListener?) {
                     detector.scoreListener = listener
