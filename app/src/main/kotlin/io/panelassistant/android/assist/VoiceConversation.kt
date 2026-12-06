@@ -118,7 +118,7 @@ internal class VoiceConversation(
     @Synchronized
     fun close() = publish(null)
 
-    private fun end(card: Card) = publish(card.copy(live = false, leaveAtMs = now() + leaveAfterMs(card.reply)))
+    private fun end(card: Card) = publish(card.copy(live = false, leaveAtMs = now() + if (card.failed) leaveAfterMs(card.reply) else SUCCESS_LEAVE_MS))
 
     private fun publish(card: Card?) {
         shown = card
@@ -127,6 +127,9 @@ internal class VoiceConversation(
 
     companion object {
         const val STEPS = 3
+
+        /** Successful spoken replies need only a brief visual confirmation. */
+        const val SUCCESS_LEAVE_MS = 1_000L
 
         /** Home Assistant's code for speech that produced no text. */
         const val STT_NO_TEXT = "stt-no-text-recognized"
