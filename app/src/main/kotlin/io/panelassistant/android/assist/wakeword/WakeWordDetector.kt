@@ -60,6 +60,7 @@ class WakeWordDetector(
         val window = IntArray(model.config.slidingWindowSize)
         var next = 0
         var inferences = 0L
+        var warmupOverride: Int? = null
         // Capture time up to which firing stays suppressed after a hit; MIN_VALUE when no cooldown runs.
         var cooldownUntilNs = Long.MIN_VALUE
         var approachPeak = 0f
@@ -69,7 +70,8 @@ class WakeWordDetector(
             next = 0
         }
 
-        fun rearm() {
+        fun rearm(warmup: Int? = null) {
+            warmupOverride = warmup
             clearWindow()
             inferences = 0
         }
@@ -106,7 +108,7 @@ class WakeWordDetector(
             slot.inferences++
             slot.window[slot.next] = probability
             slot.next = (slot.next + 1) % slot.window.size
-            if (slot.inferences <= warmupInferences) continue
+            if (slot.inferences <= (slot.warmupOverride ?: warmupInferences)) continue
             if (coolingDown) continue
             val mean = slot.window.sum().toFloat() / (slot.window.size * WakeWordScorer.MAX_PROBABILITY)
             val cutoff = (slot.model.config.probabilityCutoff + cutoffOffset).coerceIn(MIN_CUTOFF, MAX_CUTOFF)
@@ -131,6 +133,13 @@ class WakeWordDetector(
         for (slot in slots) {
             slot.model.scorer.reset()
             slot.rearm()
+        }
+    }
+
+    override fun onResumeReset() {
+        for (slot in slots) {
+            slot.model.scorer.reset()
+            slot.rearm(minOf(warmupInferences, 20))
         }
     }
 
