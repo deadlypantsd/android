@@ -134,7 +134,8 @@ class WakeRippleView @JvmOverloads constructor(
         // Drawn over the dashboard, never in its way.
         isClickable = false
         isFocusable = false
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        // Diagnostic: isolate RuntimeShader compositing from the fallback ripple.
+        if (false && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             try {
                 initShaderApi33()
             } catch (e: Exception) {
