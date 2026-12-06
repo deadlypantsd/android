@@ -53,7 +53,7 @@ internal class SatelliteTurnRunner(
             )
         val listenStartNs = nanoTime()
         var listenMs: Long? = null
-        var attachment: AutoCloseable? = attachAudio(measured(withoutChime(turn), request.heardAtNs))
+        var attachment: AutoCloseable? = attachAudio(measured(turn, request.heardAtNs))
         fun stopListening() {
             if (attachment != null && listenMs == null) listenMs = (nanoTime() - listenStartNs) / 1_000_000L
             attachment?.close()
