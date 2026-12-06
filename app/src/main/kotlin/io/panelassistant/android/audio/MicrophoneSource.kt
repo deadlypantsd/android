@@ -64,6 +64,9 @@ interface PcmConsumer {
      * state already treats as "start again".
      */
     fun onReset() = onDropped(1)
+
+    /** Deliberate pause in an otherwise continuous capture generation. */
+    fun onResumeReset() = onReset()
 }
 
 /** Why a holder wants the microphone; drives default priority and status reporting. */
