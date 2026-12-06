@@ -318,7 +318,7 @@ internal fun androidRecorderFactory(context: Context, route: CaptureRoute): () -
     }
     val record = openRecorderLadder(route, ::buildAudioRecord, log = { Log.w(TAG, it) }) ?: return@factory null
     val device = preferInputDevice(context, record.record, route.preferredDevice)
-    val aec = armPlatformAec(route.platformAec, record.record.audioSessionId, appSideCanceller = false, AndroidEchoCanceller)
+    val aec = armPlatformAec(PlatformAecMode.ON, record.record.audioSessionId, appSideCanceller = false, AndroidEchoCanceller)
     val recorder = AudioRecordRecorder(record.record, record.format, aec)
     Log.i(
         TAG,
