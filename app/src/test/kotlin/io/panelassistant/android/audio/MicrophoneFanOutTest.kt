@@ -163,6 +163,7 @@ class MicrophoneFanOutTest {
             }
         }
         val lease = fan.lease(MicPurpose.WAKE_WORD, consumer = consumer, queueFrames = 64)
+        awaitTrue("capture is open") { holders(fan).single().active }
         device.offerFrames(5)
         awaitTrue("initial frames arrive") { consumer.frames.get() == 5 }
         lease.pause()
