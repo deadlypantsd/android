@@ -613,14 +613,18 @@ class MicrophoneFanOut(
             if (closed || paused) return
             synchronized(lock) {
                 if (closed || paused) return
-                paused = true
+                synchronized(queueLock) {
+                    paused = true
+                    queue.clear()
+                    pendingDrops = 0
+                    // A wake-word scorer spans frames. A deliberate pause breaks that stream
+                    // just as a capture restart does. Reset on its delivery thread before
+                    // the next frame, not concurrently with an inference already in flight.
+                    if (purpose == MicPurpose.WAKE_WORD && queuedGeneration != 0L) {
+                        pendingReset = true
+                    }
+                }
                 publishLocked()
-            }
-            // Paused means "not queued", not "dropped": the gap is the holder's own doing, so it is
-            // deliberately not reported through onDropped.
-            synchronized(queueLock) {
-                queue.clear()
-                pendingDrops = 0
             }
         }
 
