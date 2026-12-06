@@ -151,6 +151,31 @@ class MicrophoneFanOutTest {
     // ---- (d) pause and resume --------------------------------------------------------------------
 
     @Test
+    fun wakeWordPauseResetsStreamingContextBeforeResumedAudio() {
+        val device = FakeCaptureDevice()
+        val fan = fanOut(device)
+        val resets = AtomicInteger()
+        val resetSeenAtFrame = AtomicInteger(-1)
+        val consumer = object : RecordingConsumer() {
+            override fun onReset() {
+                resetSeenAtFrame.set(frames.get())
+                resets.incrementAndGet()
+            }
+        }
+        val lease = fan.lease(MicPurpose.WAKE_WORD, consumer = consumer, queueFrames = 64)
+        device.offerFrames(5)
+        awaitTrue("initial frames arrive") { consumer.frames.get() == 5 }
+        lease.pause()
+        lease.resume()
+        device.offerFrames(5, from = 5)
+        awaitTrue("resumed frames arrive") { consumer.frames.get() == 10 }
+        assertEquals(1, resets.get())
+        assertEquals(5, resetSeenAtFrame.get())
+        assertEquals(0, consumer.dropped.get())
+        assertEquals(1, device.openCount.get())
+    }
+
+    @Test
     fun pauseStopsDeliveryAndResumeRestartsWithoutReopeningTheDevice() {
         val device = FakeCaptureDevice()
         val fan = fanOut(device)
