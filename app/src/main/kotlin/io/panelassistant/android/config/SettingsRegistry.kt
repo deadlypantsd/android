@@ -885,6 +885,14 @@ object SettingsRegistry {
             validate = ::validateVoicePipelines,
         ),
         SettingSpec(
+            key = "voice_wake_chime", type = SettingType.BOOL, group = "Voice",
+            tier = Tier.ADVANCED, summary = "Play a sound when the assistant starts listening.",
+            label = "Wake-up chime", default = "true", scope = Scope.DEVICE,
+            liveApply = true,
+            help = "Disable to listen without the wake sound or its microphone suppression. Visual feedback remains enabled.",
+            availableWhen = { it.microphone.offered },
+        ),
+        SettingSpec(
             key = "voice_audio_source", type = SettingType.ENUM, group = "Voice",
             shortDescriptionUsefulInPopover = true,
             tier = Tier.ADVANCED, summary = "Android audio source for the listener.",
