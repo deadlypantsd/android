@@ -34768,6 +34768,51 @@
       "softMaxChars": 70,
       "hardMaxChars": 90
     },
+    "settings.voice_wake_chime.label": {
+      "text": "Wake-up chime",
+      "sourceHash": "271db725ac8404f6bc9ad071f22497d960565d3d3e4e0c7f5b2ba9e3c4473203",
+      "surface": "settings",
+      "context": "Configure > Voice: label for the wake-up chime setting.",
+      "risk": "ordinary",
+      "siblings": [
+        "settings.voice_wake_chime.summary",
+        "settings.voice_wake_chime.help"
+      ],
+      "placeholders": [],
+      "frozen": [],
+      "softMaxChars": 32,
+      "hardMaxChars": 32
+    },
+    "settings.voice_wake_chime.summary": {
+      "text": "Play a sound when the assistant starts listening.",
+      "sourceHash": "c2c47a7e8ac2b7a625a2343e9d8b377075543c6e089aa3a1bc8f52505d3ca336",
+      "surface": "settings",
+      "context": "Configure > Voice: summary for the wake-up chime setting.",
+      "risk": "ordinary",
+      "siblings": [
+        "settings.voice_wake_chime.label",
+        "settings.voice_wake_chime.help"
+      ],
+      "placeholders": [],
+      "frozen": [],
+      "softMaxChars": 70,
+      "hardMaxChars": 90
+    },
+    "settings.voice_wake_chime.help": {
+      "text": "Disable to listen without the wake sound or its microphone suppression. Visual feedback remains enabled.",
+      "sourceHash": "6b630b43b0a833ee55fcf2fff0d487a8d9787692dd5eec4204f401037ab37b0f",
+      "surface": "settings",
+      "context": "Configure > Voice: help for the wake-up chime setting.",
+      "risk": "ordinary",
+      "siblings": [
+        "settings.voice_wake_chime.label",
+        "settings.voice_wake_chime.summary"
+      ],
+      "placeholders": [],
+      "frozen": [],
+      "softMaxChars": 160,
+      "hardMaxChars": 240
+    },
     "settings.voice_stop_word.label": {
       "text": "Stop word",
       "sourceHash": "bb8f307d8c38b68b8aa9279862f49272db3c3033bab7a5ab9aa8ce310c8dffcd",
