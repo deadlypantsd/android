@@ -687,6 +687,8 @@ class Config private constructor(
 
     val voiceMicGainDb: Int get() = intPrefInRange("voice_mic_gain_db")
 
+    val voiceWakeChime: Boolean get() = boolPref("voice_wake_chime")
+
     val voiceStopWord: Boolean get() = boolPref("voice_stop_word")
 
     /** Device-local acknowledgement of the built-in launch screen for one exact app version. This is
