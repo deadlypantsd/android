@@ -266,7 +266,7 @@ internal fun voiceAssistantCoordinator(
         playback = AnnouncementLanePlayback(audio, onStarted = { state.set(VoiceState.RESPONDING) }),
         foregroundMicrophone = foregroundMicrophone,
         state = state,
-        attention = VoiceAttention::cue,
+        attention = { wakeWordId -> VoiceAttention.cue(wakeWordId, config.voiceWakeChime) },
         onMicrophoneStatus = onMicrophoneStatus,
         muted = muted,
         stopWordModel = { StopWordModel.load(context) },
